@@ -1,0 +1,16 @@
+{
+  "name": "shabnam-venue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shabnam Venue Event Booking and Management System",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build:client": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "typecheck:server": "npm --prefix server run typecheck",
+    "test:server": "npm --prefix server run test",
+    "prisma:migrate": "npm --prefix server run prisma:migrate",
+    "prisma:seed": "npm --prefix server run prisma:seed"
+  }
+}

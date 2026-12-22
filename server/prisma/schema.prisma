@@ -1,0 +1,695 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  LOCKED
+}
+
+enum CustomerStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  CONTACTED
+  QUOTED
+  CLOSED
+  CONVERTED
+}
+
+enum PreferredContactMethod {
+  PHONE
+  EMAIL
+  WHATSAPP
+}
+
+enum PackageSelectionType {
+  SILVER
+  GOLD
+  PLATINUM
+  SMALL_HALL
+  NOT_SURE
+  CUSTOM
+}
+
+enum EventTimeSlot {
+  MORNING
+  EVENING
+  NIGHT
+}
+
+enum BookingStatus {
+  PROVISIONAL
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+enum StaffPreference {
+  MALE_AND_FEMALE
+  MALE_ONLY
+  FEMALE_ONLY
+}
+
+enum VenueStaffRole {
+  WAITER
+  CHEF
+  KITCHEN_STAFF
+  SECURITY
+  EVENT_MANAGER
+}
+
+enum BookingFoodCourse {
+  CANAPE
+  STARTER
+  PREMIUM_STARTER
+  MAIN
+  PREMIUM_MAIN
+  DESSERT
+}
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique @db.VarChar(255)
+  passwordHash      String     @map("password_hash") @db.VarChar(255)
+  firstName         String     @map("first_name") @db.VarChar(100)
+  lastName          String     @map("last_name") @db.VarChar(100)
+  phone             String?    @db.VarChar(30)
+  status            UserStatus @default(ACTIVE)
+  lastLoginAt       DateTime?  @map("last_login_at")
+  failedLoginCount  Int        @default(0) @map("failed_login_count")
+  lockedUntil       DateTime?  @map("locked_until")
+  passwordChangedAt DateTime?  @map("password_changed_at")
+  createdAt         DateTime   @default(now()) @map("created_at")
+  updatedAt         DateTime   @updatedAt @map("updated_at")
+
+  roles               UserRole[]
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  auditLogs           AuditLog[]           @relation("AuditActor")
+  bookingsCreated     Booking[]            @relation("BookingCreatedBy")
+  paymentsVerified    Payment[]            @relation("PaymentVerifiedBy")
+  invoicesCreated     Invoice[]            @relation("InvoiceCreatedBy")
+
+  @@index([status])
+  @@index([email])
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique @db.VarChar(50)
+  description String?  @db.VarChar(255)
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique @db.VarChar(100)
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  module      String   @db.VarChar(50)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  roles RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  roleId    String   @map("role_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  id           String   @id @default(cuid())
+  roleId       String   @map("role_id")
+  permissionId String   @map("permission_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model Customer {
+  id            String         @id @default(cuid())
+  email         String         @unique @db.VarChar(255)
+  firstName     String         @map("first_name") @db.VarChar(100)
+  lastName      String         @map("last_name") @db.VarChar(100)
+  phone         String?        @db.VarChar(30)
+  altPhone      String?        @map("alt_phone") @db.VarChar(30)
+  companyName   String?        @map("company_name") @db.VarChar(150)
+  addressLine1  String?        @map("address_line1") @db.VarChar(255)
+  addressLine2  String?        @map("address_line2") @db.VarChar(255)
+  city          String?        @db.VarChar(100)
+  county        String?        @db.VarChar(100)
+  postcode      String?        @db.VarChar(20)
+  country       String         @default("United Kingdom") @db.VarChar(100)
+  notesInternal String?        @map("notes_internal") @db.Text
+  status        CustomerStatus @default(ACTIVE)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  enquiries Enquiry[]
+  bookings  Booking[]
+
+  @@index([lastName, firstName])
+  @@index([status])
+  @@index([phone])
+  @@map("customers")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  tokenHash String    @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  userAgent String?   @map("user_agent") @db.VarChar(500)
+  ipAddress String?   @map("ip_address") @db.VarChar(45)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  tokenHash String    @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?  @map("actor_id")
+  action     String   @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(100)
+  entityId   String?  @map("entity_id") @db.VarChar(100)
+  metadata   Json?
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  userAgent  String?  @map("user_agent") @db.VarChar(500)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model VenuePackage {
+  id              String   @id @default(cuid())
+  code            String   @unique @db.VarChar(50)
+  name            String   @db.VarChar(100)
+  slug            String   @unique @db.VarChar(100)
+  tagline         String?  @db.VarChar(255)
+  description     String?  @db.Text
+  /// Null means price is confirmed on enquiry (as on shabnamvenue.com)
+  pricePence      Int?     @map("price_pence")
+  currency        String   @default("GBP") @db.VarChar(3)
+  capacityMin     Int      @default(1) @map("capacity_min")
+  capacityMax     Int      @map("capacity_max")
+  sortOrder       Int      @default(0) @map("sort_order")
+  isActive        Boolean  @default(true) @map("is_active")
+  isFeatured      Boolean  @default(false) @map("is_featured")
+  imagePath       String?  @map("image_path") @db.VarChar(500)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  inclusions VenuePackageInclusion[]
+  enquiries  Enquiry[]
+  bookings   Booking[]
+
+  @@index([isActive, sortOrder])
+  @@map("venue_packages")
+}
+
+model VenuePackageInclusion {
+  id          String  @id @default(cuid())
+  packageId   String  @map("package_id")
+  label       String  @db.VarChar(255)
+  isIncluded  Boolean @default(true) @map("is_included")
+  sortOrder   Int     @default(0) @map("sort_order")
+
+  package VenuePackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@index([packageId, sortOrder])
+  @@map("venue_package_inclusions")
+}
+
+model CateringPackage {
+  id          String   @id @default(cuid())
+  code        String   @unique @db.VarChar(50)
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  pricePence  Int      @map("price_pence")
+  currency    String   @default("GBP") @db.VarChar(3)
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  imagePath   String?  @map("image_path") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  enquiries Enquiry[]
+  bookings  Booking[]
+
+  @@index([isActive, sortOrder])
+  @@map("catering_packages")
+}
+
+model MenuCategory {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(100)
+  slug        String   @unique @db.VarChar(100)
+  description String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  imagePath   String?  @map("image_path") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  items                   MenuItem[]
+  enquiryCategoryPrefs    EnquiryMenuCategory[]
+
+  @@index([isActive, sortOrder])
+  @@map("menu_categories")
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  categoryId  String   @map("category_id")
+  name        String   @db.VarChar(150)
+  description String?  @db.Text
+  isVegetarian Boolean @default(false) @map("is_vegetarian")
+  isVegan     Boolean  @default(false) @map("is_vegan")
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  imagePath   String?  @map("image_path") @db.VarChar(500)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  category          MenuCategory           @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  enquirySelections EnquiryMenuSelection[]
+  bookingSelections BookingFoodSelection[]
+
+  @@index([categoryId, sortOrder])
+  @@index([isActive])
+  @@map("menu_items")
+}
+
+model FacilityService {
+  id               String   @id @default(cuid())
+  code             String   @unique @db.VarChar(50)
+  name             String   @db.VarChar(150)
+  description      String?  @db.Text
+  allowsQuantity   Boolean  @default(false) @map("allows_quantity")
+  quantityLabel    String?  @map("quantity_label") @db.VarChar(100)
+  sortOrder        Int      @default(0) @map("sort_order")
+  isActive         Boolean  @default(true) @map("is_active")
+  isOptional       Boolean  @default(true) @map("is_optional")
+  /// Prices are admin-managed; never expose hardcoded customer-facing prices for add-ons
+  pricePence       Int?     @map("price_pence")
+  currency         String   @default("GBP") @db.VarChar(3)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  enquiryRequests EnquiryFacilityRequest[]
+
+  @@index([isActive, sortOrder])
+  @@map("facility_services")
+}
+
+model Enquiry {
+  id                     String                 @id @default(cuid())
+  reference              String                 @unique @db.VarChar(30)
+  status                 EnquiryStatus          @default(NEW)
+  /// Optional link when enquiry is later converted into a booking customer
+  customerId             String?                @map("customer_id")
+
+  /// Complete enquiry information (self-contained — not a booking)
+  eventType              String                 @map("event_type") @db.VarChar(50)
+  eventDate              DateTime               @map("event_date") @db.Date
+  eventTimeSlot          EventTimeSlot          @map("event_time_slot")
+  eventStartTime         String                 @map("event_start_time") @db.VarChar(10)
+  eventEndTime           String                 @map("event_end_time") @db.VarChar(10)
+  expectedGuests         Int                    @map("expected_guests")
+  eventDurationHours     Decimal?               @map("event_duration_hours") @db.Decimal(4, 1)
+  eventDescription       String?                @map("event_description") @db.Text
+
+  fullName               String                 @map("full_name") @db.VarChar(200)
+  email                  String                 @db.VarChar(255)
+  phone                  String                 @db.VarChar(30)
+  altPhone               String?                @map("alt_phone") @db.VarChar(30)
+  address                String?                @db.VarChar(500)
+  preferredContactMethod PreferredContactMethod @map("preferred_contact_method")
+
+  packageSelectionType   PackageSelectionType   @map("package_selection_type")
+  venuePackageId         String?                @map("venue_package_id")
+  capacityWarningAck     Boolean                @default(false) @map("capacity_warning_ack")
+  customPackageNotes     String?                @map("custom_package_notes") @db.Text
+
+  cateringPackageId      String?                @map("catering_package_id")
+  estimatedAdultGuests   Int?                   @map("estimated_adult_guests")
+  estimatedChildGuests   Int?                   @map("estimated_child_guests")
+  vegetarianRequirements String?                @map("vegetarian_requirements") @db.Text
+  veganRequirements      String?                @map("vegan_requirements") @db.Text
+  dietaryRequirements    String?                @map("dietary_requirements") @db.Text
+  allergyNotes           String?                @map("allergy_notes") @db.Text
+
+  facilitiesNotes        String?                @map("facilities_notes") @db.Text
+
+  seatingArrangement     String?                @map("seating_arrangement") @db.VarChar(255)
+  stageRequirements      String?                @map("stage_requirements") @db.Text
+  decorationsPreferences String?                @map("decorations_preferences") @db.Text
+  themeColourPreferences String?                @map("theme_colour_preferences") @db.VarChar(255)
+  soundLightingNotes     String?                @map("sound_lighting_notes") @db.Text
+  separateSeatingNotes   String?                @map("separate_seating_notes") @db.Text
+  specialRequirements    String?                @map("special_requirements") @db.Text
+
+  termsAccepted          Boolean                @map("terms_accepted")
+  privacyAccepted        Boolean                @map("privacy_accepted")
+  nonBookingAcknowledged Boolean                @map("non_booking_acknowledged")
+
+  ipAddress              String?                @map("ip_address") @db.VarChar(45)
+  userAgent              String?                @map("user_agent") @db.VarChar(500)
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+
+  customer         Customer?                 @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  venuePackage     VenuePackage?             @relation(fields: [venuePackageId], references: [id], onDelete: SetNull)
+  cateringPackage  CateringPackage?          @relation(fields: [cateringPackageId], references: [id], onDelete: SetNull)
+  facilityRequests EnquiryFacilityRequest[]
+  menuSelections   EnquiryMenuSelection[]
+  menuCategories   EnquiryMenuCategory[]
+  bookings         Booking[]
+
+  @@index([status])
+  @@index([eventDate])
+  @@index([email])
+  @@index([createdAt])
+  @@map("enquiries")
+}
+
+model EnquiryFacilityRequest {
+  id          String  @id @default(cuid())
+  enquiryId   String  @map("enquiry_id")
+  facilityId  String  @map("facility_id")
+  quantity    Int     @default(1)
+  notes       String? @db.VarChar(500)
+
+  enquiry  Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  facility FacilityService @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+
+  @@unique([enquiryId, facilityId])
+  @@index([facilityId])
+  @@map("enquiry_facility_requests")
+}
+
+model EnquiryMenuSelection {
+  id         String @id @default(cuid())
+  enquiryId  String @map("enquiry_id")
+  menuItemId String @map("menu_item_id")
+
+  enquiry  Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+
+  @@unique([enquiryId, menuItemId])
+  @@index([menuItemId])
+  @@map("enquiry_menu_selections")
+}
+
+model EnquiryMenuCategory {
+  id         String @id @default(cuid())
+  enquiryId  String @map("enquiry_id")
+  categoryId String @map("category_id")
+
+  enquiry  Enquiry      @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  category MenuCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@unique([enquiryId, categoryId])
+  @@index([categoryId])
+  @@map("enquiry_menu_categories")
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(200)
+  email     String   @db.VarChar(255)
+  phone     String?  @db.VarChar(30)
+  subject   String?  @db.VarChar(255)
+  message   String   @db.Text
+  isRead    Boolean  @default(false) @map("is_read")
+  ipAddress String?  @map("ip_address") @db.VarChar(45)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([isRead, createdAt])
+  @@map("contact_messages")
+}
+
+/// Official venue booking — created by admin/staff only. Customer master is required.
+model DocumentSequenceCounter {
+  id        String @id @default("booking")
+  nextValue Int    @map("next_value")
+
+  @@map("document_sequence_counters")
+}
+
+model Booking {
+  id                 String          @id @default(cuid())
+  reference          String          @unique @db.VarChar(30)
+  /// Shared family number with INV / PAY / RCP (e.g. 2626 in BK-2626).
+  documentSeq        Int?            @map("document_seq")
+  status             BookingStatus   @default(PROVISIONAL)
+
+  customerId         String          @map("customer_id")
+  enquiryId          String?         @map("enquiry_id")
+  venuePackageId     String          @map("venue_package_id")
+  cateringPackageId  String?         @map("catering_package_id")
+
+  eventType          String          @map("event_type") @db.VarChar(50)
+  eventDate          DateTime        @map("event_date") @db.Date
+  eventTimeSlot      EventTimeSlot   @map("event_time_slot")
+  guestCount         Int             @map("guest_count")
+
+  ethnicity          String          @db.VarChar(100)
+  musicRequired      Boolean         @map("music_required")
+  staffPreference    StaffPreference @map("staff_preference")
+
+  extraRooms         Int             @default(0) @map("extra_rooms")
+  extraSecurity      Int             @default(0) @map("extra_security")
+
+  /// Admin-entered amounts (pence). Deposit = security fee.
+  totalAmountPence   Int             @map("total_amount_pence")
+  depositAmountPence Int             @map("deposit_amount_pence")
+
+  notesInternal      String?         @map("notes_internal") @db.Text
+  createdByUserId    String?         @map("created_by_user_id")
+  provisionalExpiresAt DateTime?     @map("provisional_expires_at")
+  confirmedAt        DateTime?       @map("confirmed_at")
+  /// Set when admin opens the customer payment ledger from an invoice (before first payment).
+  paymentLedgerOpenedAt DateTime?    @map("payment_ledger_opened_at")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  customer        Customer               @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  enquiry         Enquiry?               @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  venuePackage    VenuePackage           @relation(fields: [venuePackageId], references: [id], onDelete: Restrict)
+  cateringPackage CateringPackage?       @relation(fields: [cateringPackageId], references: [id], onDelete: SetNull)
+  createdBy       User?                  @relation("BookingCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  foodSelections     BookingFoodSelection[]
+  payments           Payment[]
+  invoices           Invoice[]
+  staffRotaAssignments StaffRotaAssignment[]
+
+  @@index([status])
+  @@index([eventDate])
+  @@index([customerId])
+  @@index([createdAt])
+  @@map("bookings")
+}
+
+model BookingFoodSelection {
+  id         String            @id @default(cuid())
+  bookingId  String            @map("booking_id")
+  menuItemId String            @map("menu_item_id")
+  course     BookingFoodCourse
+
+  booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Restrict)
+
+  @@unique([bookingId, menuItemId])
+  @@index([menuItemId])
+  @@index([bookingId, course])
+  @@map("booking_food_selections")
+}
+
+enum PaymentMethod {
+  BACS
+  CASH
+  CARD_AT_VENUE
+}
+
+enum PaymentType {
+  DEPOSIT
+  BALANCE
+  DEPOSIT_RETURN
+  DEPOSIT_DEDUCTION
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum InvoiceType {
+  DEPOSIT
+  BALANCE
+  FULL
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+model Payment {
+  id               String        @id @default(cuid())
+  reference        String        @unique @db.VarChar(30)
+  receiptNumber    String?       @unique @map("receipt_number") @db.VarChar(30)
+  bookingId        String        @map("booking_id")
+  invoiceId        String?       @map("invoice_id")
+  amountPence      Int           @map("amount_pence")
+  method           PaymentMethod
+  type             PaymentType   @default(DEPOSIT)
+  status           PaymentStatus @default(PENDING)
+  referenceNote    String?       @map("reference_note") @db.VarChar(255)
+  paidAt           DateTime      @map("paid_at")
+  verifiedByUserId String?       @map("verified_by_user_id")
+  verifiedAt       DateTime?     @map("verified_at")
+  notesInternal    String?       @map("notes_internal") @db.Text
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  invoice    Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  verifiedBy User?    @relation("PaymentVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([bookingId])
+  @@index([invoiceId])
+  @@index([status])
+  @@index([paidAt])
+  @@map("payments")
+}
+
+model Invoice {
+  id              String        @id @default(cuid())
+  invoiceNumber   String        @unique @db.VarChar(30) @map("invoice_number")
+  bookingId       String        @map("booking_id")
+  type            InvoiceType   @default(DEPOSIT)
+  status          InvoiceStatus @default(ISSUED)
+  amountPence     Int           @map("amount_pence")
+  paidAmountPence Int           @default(0) @map("paid_amount_pence")
+  dueDate         DateTime?     @map("due_date") @db.Date
+  issuedAt        DateTime      @default(now()) @map("issued_at")
+  paidAt          DateTime?     @map("paid_at")
+  notes           String?       @db.Text
+  isAutoGenerated Boolean       @default(false) @map("is_auto_generated")
+  createdByUserId String?       @map("created_by_user_id")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  createdBy User?     @relation("InvoiceCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  payments  Payment[]
+
+  @@index([bookingId])
+  @@index([status])
+  @@index([issuedAt])
+  @@map("invoices")
+}
+
+model VenueStaff {
+  id          String         @id @default(cuid())
+  name        String         @db.VarChar(200)
+  email       String         @unique @db.VarChar(255)
+  phone       String?        @db.VarChar(30)
+  defaultRole VenueStaffRole @map("default_role")
+  isActive    Boolean        @default(true) @map("is_active")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  rotaAssignments StaffRotaAssignment[]
+
+  @@index([isActive])
+  @@map("venue_staff")
+}
+
+model StaffRotaAssignment {
+  id        String         @id @default(cuid())
+  staffId   String         @map("staff_id")
+  bookingId String         @map("booking_id")
+  dutyRole  VenueStaffRole @map("duty_role")
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  staff   VenueStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  booking Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, bookingId])
+  @@index([staffId])
+  @@index([bookingId])
+  @@map("staff_rota_assignments")
+}
