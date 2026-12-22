@@ -80,17 +80,6 @@ const TYPE_LABEL: Record<PaymentType, string> = {
   OTHER: 'Other Payment',
 }
 
-function statusVariant(status: PaymentStatus): 'gold' | 'success' | 'danger' {
-  switch (status) {
-    case 'VERIFIED':
-      return 'success'
-    case 'REJECTED':
-      return 'danger'
-    default:
-      return 'gold'
-  }
-}
-
 function invoiceSelectLabel(inv: AdminInvoiceItem) {
   return `${inv.invoiceNumber} · ${inv.booking.reference}`
 }

@@ -394,7 +394,7 @@ export async function updatePaymentStatus(
       select: paymentSelect,
     });
 
-    await syncInvoicesForBooking(row.bookingId, tx);
+    await syncInvoicesForBooking(row.booking.id, tx);
 
     return row;
   });

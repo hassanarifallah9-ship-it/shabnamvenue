@@ -38,11 +38,11 @@ export function EnquireVenueSection() {
                   href={cell.href}
                   className="public-packages-body mt-2 block whitespace-pre-line text-charcoal/85 hover:text-navy"
                 >
-                  {cell.value}
+                  {'value' in cell ? cell.value : ''}
                 </a>
               ) : (
                 <p className="public-packages-body mt-2 whitespace-pre-line text-charcoal/85">
-                  {cell.value}
+                  {'value' in cell ? cell.value : ''}
                 </p>
               )}
             </div>

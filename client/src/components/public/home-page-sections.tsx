@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { Star } from 'lucide-react'
-import { LocalImage } from '@/components/public/local-image'
 import { ReferenceSectionTitle } from '@/components/public/reference-section-title'
 import { Button } from '@/components/ui/button'
 import {

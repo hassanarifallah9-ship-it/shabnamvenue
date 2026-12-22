@@ -58,7 +58,7 @@ export async function listRota(req: AuthenticatedRequest, res: Response, next: N
 }
 
 export async function listRotaBookings(
-  req: AuthenticatedRequest,
+  _req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ) {

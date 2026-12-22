@@ -147,14 +147,13 @@ function Field({
   className?: string
   invalid?: boolean
 }) {
+  const inputChild = isValidElement(children)
+    ? (children as ReactElement<{ className?: string; 'aria-invalid'?: boolean }>)
+    : null
   const control =
-    isValidElement(children) && children.type === Input
-      ? cloneElement(children as ReactElement<{ className?: string; 'aria-invalid'?: boolean }>, {
-          className: cn(
-            CONTROL_CLASS,
-            children.props.className,
-            invalid && INVALID_CONTROL_CLASS
-          ),
+    inputChild && inputChild.type === Input
+      ? cloneElement(inputChild, {
+          className: cn(CONTROL_CLASS, inputChild.props.className, invalid && INVALID_CONTROL_CLASS),
           ...(invalid ? { 'aria-invalid': true as const } : {}),
         })
       : children

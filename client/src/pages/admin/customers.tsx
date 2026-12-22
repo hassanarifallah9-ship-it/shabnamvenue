@@ -6,7 +6,6 @@ import {
   adminDetailRowLast,
   adminDetailTable,
   adminDetailTd,
-  adminDetailTdLabel,
   adminDetailTdLabelCompact,
   adminDetailTdNowrap,
   adminDetailTh,

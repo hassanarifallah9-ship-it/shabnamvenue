@@ -401,15 +401,6 @@ const PDF_BROWN_DARK = '#4A3F35';
 const PDF_LINE = '#D5C9BC';
 const PDF_BODY = '#3D3630';
 
-function pdfEnsureSpace(doc: PdfDoc, neededHeight: number, currentY: number): number {
-  if (currentY + neededHeight > PDF_PAGE_HEIGHT - PDF_MARGIN - 36) {
-    doc.addPage();
-    pdfPaintPageCanvas(doc);
-    return PDF_MARGIN + 28;
-  }
-  return currentY;
-}
-
 function pdfPaintPageCanvas(doc: PdfDoc) {
   doc.save();
   doc.rect(0, 0, PDF_PAGE_WIDTH, PDF_PAGE_HEIGHT).fill(PDF_CREAM);
