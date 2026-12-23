@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import {
   Download,
   Eye,
   FileText,
-  Plus,
   Receipt,
   RefreshCw,
   Trash2,
@@ -30,26 +29,20 @@ import { DataTable } from '@/components/ui/data-table'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { SelectMenu } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useToast } from '@/components/ui/toast'
 import { useAuth } from '@/contexts/auth-context'
 import {
-  createAdminInvoice,
   deleteAdminInvoice,
   fetchAdminInvoices,
-  fetchPaymentLedgers,
   updateAdminInvoiceStatus,
   type AdminInvoiceItem,
-  type CustomerPaymentLedger,
-  type InvoiceType,
 } from '@/lib/admin-api'
 import { formatUkDate } from '@/lib/datetime'
 import { formatGbp } from '@/lib/format'
 import {
   adminDialogLg,
-  adminDialogMd,
   adminPage,
   adminPageHeader,
   adminPageHeaderActions,
@@ -72,12 +65,6 @@ const INVOICE_COL = {
 
 const INVOICE_TABLE_MIN_WIDTH = adminTableMinWidth(...Object.values(INVOICE_COL))
 
-function defaultAmountForType(ledger: CustomerPaymentLedger, type: InvoiceType): string {
-  if (type === 'DEPOSIT') return String(ledger.depositRequiredPence / 100)
-  if (type === 'BALANCE') return String(ledger.eventRemainingPence / 100)
-  return String(ledger.eventTotalPence / 100)
-}
-
 export function InvoicesPage() {
   const { toast } = useToast()
   const { hasPermission } = useAuth()
@@ -97,17 +84,6 @@ export function InvoicesPage() {
 
   const [deleteTarget, setDeleteTarget] = useState<AdminInvoiceItem | null>(null)
   const [deleting, setDeleting] = useState(false)
-
-  const [createOpen, setCreateOpen] = useState(false)
-  const [ledgers, setLedgers] = useState<CustomerPaymentLedger[]>([])
-  const [creating, setCreating] = useState(false)
-  const [form, setForm] = useState({
-    bookingId: '',
-    type: 'FULL' as InvoiceType,
-    amount: '',
-    dueDate: '',
-    notes: '',
-  })
 
   const loadList = useCallback(
     async (qOverride?: string) => {
@@ -154,69 +130,9 @@ export function InvoicesPage() {
     }
   }
 
-  const openCreate = async () => {
-    setCreateOpen(true)
-    try {
-      const data = await fetchPaymentLedgers()
-      setLedgers(data.items)
-      if (data.items[0] && !form.bookingId) {
-        const l = data.items[0]
-        setForm((f) => ({
-          ...f,
-          bookingId: l.bookingId,
-          amount: defaultAmountForType(l, f.type),
-        }))
-      }
-    } catch {
-      toast({ title: 'Could not load bookings', variant: 'error' })
-    }
-  }
-
   const openDetail = (item: AdminInvoiceItem) => {
     setSelected(item)
     setEditNotes(item.notes ?? '')
-  }
-
-  const submitCreate = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!form.bookingId) {
-      toast({ title: 'Select a booking', variant: 'error' })
-      return
-    }
-    const amount = form.amount.trim() ? Number(form.amount) : undefined
-    if (amount !== undefined && (Number.isNaN(amount) || amount <= 0)) {
-      toast({ title: 'Enter a valid amount in £', variant: 'error' })
-      return
-    }
-
-    setCreating(true)
-    try {
-      const created = await createAdminInvoice({
-        bookingId: form.bookingId,
-        type: form.type,
-        amount,
-        dueDate: form.dueDate || undefined,
-        notes: form.notes.trim() || undefined,
-      })
-      toast({
-        title: 'Invoice created',
-        description: created.invoiceNumber,
-        variant: 'success',
-      })
-      setCreateOpen(false)
-      setForm({
-        bookingId: '',
-        type: 'FULL',
-        amount: '',
-        dueDate: '',
-        notes: '',
-      })
-      await loadList()
-    } catch {
-      toast({ title: 'Could not create invoice', variant: 'error' })
-    } finally {
-      setCreating(false)
-    }
   }
 
   const saveNotes = async () => {
@@ -410,18 +326,6 @@ export function InvoicesPage() {
             />
             Refresh
           </Button>
-          {canManage ? (
-            <Button
-              type="button"
-              variant="gold"
-              size="sm"
-              className="rounded-lg"
-              onClick={() => void openCreate()}
-            >
-              <Plus className="h-4 w-4" />
-              New invoice
-            </Button>
-          ) : null}
         </div>
       </div>
 
@@ -511,7 +415,7 @@ export function InvoicesPage() {
               data={items}
               minScrollWidth={INVOICE_TABLE_MIN_WIDTH}
               emptyTitle="No invoices generated yet"
-              emptyDescription="Click New invoice to create one for a booking."
+              emptyDescription="Invoices appear here when a booking is confirmed."
             />
           </div>
         )}
@@ -699,138 +603,6 @@ export function InvoicesPage() {
             </DialogContent>
           </>
         ) : null}
-      </Dialog>
-
-      <Dialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        className={adminDialogMd}
-      >
-        <div className={`relative shrink-0 px-6 pb-4 pt-5 pr-14 text-white ${adminModalAccentClass}`}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
-            New invoice
-          </p>
-          <p className="mt-2 text-xl font-bold tracking-tight">Create for a booking</p>
-          <p className="mt-1 text-sm text-white/70">
-            PDF includes live payments, balance, and deposit.
-          </p>
-          <button
-            type="button"
-            className="absolute right-4 top-4 cursor-pointer rounded-xl border border-white/15 bg-white/10 p-2 text-white hover:bg-white/20"
-            onClick={() => setCreateOpen(false)}
-            aria-label="Close"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <DialogContent className="overflow-y-auto bg-white p-6">
-          <form onSubmit={(e) => void submitCreate(e)} className="space-y-4 text-sm text-black">
-            <div className="space-y-1">
-              <Label htmlFor="new-inv-booking" className="text-xs font-medium text-neutral-500">
-                Booking
-              </Label>
-              <SelectMenu
-                id="new-inv-booking"
-                value={form.bookingId}
-                onChange={(id) => {
-                  const l = ledgers.find((item) => item.bookingId === id)
-                  setForm((f) => ({
-                    ...f,
-                    bookingId: id,
-                    amount: l ? defaultAmountForType(l, f.type) : f.amount,
-                  }))
-                }}
-                options={[
-                  { value: '', label: 'Select booking' },
-                  ...ledgers.map((l) => ({
-                    value: l.bookingId,
-                    label: `${l.customer.firstName} ${l.customer.lastName} — ${l.bookingReference} (Remaining ${formatGbp(l.eventRemainingPence)})`,
-                  })),
-                ]}
-              />
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="new-inv-type" className="text-xs font-medium text-neutral-500">
-                  Invoice type
-                </Label>
-                <SelectMenu
-                  id="new-inv-type"
-                  value={form.type}
-                  onChange={(type) => {
-                    const invoiceType = type as InvoiceType
-                    const l = ledgers.find((item) => item.bookingId === form.bookingId)
-                    setForm((f) => ({
-                      ...f,
-                      type: invoiceType,
-                      amount: l ? defaultAmountForType(l, invoiceType) : f.amount,
-                    }))
-                  }}
-                  options={[
-                    { value: 'FULL', label: 'Full statement' },
-                    { value: 'BALANCE', label: 'Remaining balance' },
-                    { value: 'DEPOSIT', label: 'Security deposit' },
-                  ]}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="new-inv-amount" className="text-xs font-medium text-neutral-500">
-                  Amount (£)
-                </Label>
-                <Input
-                  id="new-inv-amount"
-                  type="number"
-                  min={0.01}
-                  step="0.01"
-                  value={form.amount}
-                  onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-                  required
-                  className="border-black/15 text-black focus-visible:ring-black/20"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="new-inv-due" className="text-xs font-medium text-neutral-500">
-                Due date (optional)
-              </Label>
-              <Input
-                id="new-inv-due"
-                type="date"
-                value={form.dueDate}
-                onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))}
-                className="border-black/15 text-black focus-visible:ring-black/20"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label htmlFor="new-inv-notes" className="text-xs font-medium text-neutral-500">
-                Notes (optional)
-              </Label>
-              <textarea
-                id="new-inv-notes"
-                className="min-h-20 w-full rounded-lg border border-black/15 bg-neutral-50/50 px-3 py-2 text-sm text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
-                value={form.notes}
-                onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-lg border-black/15"
-                onClick={() => setCreateOpen(false)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" variant="gold" disabled={creating || !form.bookingId}>
-                {creating ? 'Creating…' : 'Create invoice'}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
       </Dialog>
 
       <ConfirmDialog

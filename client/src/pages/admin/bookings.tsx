@@ -43,6 +43,7 @@ import {
 } from '@/lib/admin-api'
 import { formatUkDate, ukDaysUntil } from '@/lib/datetime'
 import { slotLabel } from '@/lib/slots'
+import { cn } from '@/lib/utils'
 import {
   adminDialogLg,
   adminPage,
@@ -967,7 +968,10 @@ export function BookingsPage() {
         onOpenChange={setCreateOpen}
         contentOnly
         transparentOverlay
-        className={adminDialogLg}
+        className={cn(
+          adminDialogLg,
+          'max-h-[min(96dvh,58rem)] sm:max-w-2xl lg:max-w-3xl'
+        )}
       >
         <div
           className={`relative shrink-0 overflow-hidden px-5 pb-3 pt-3.5 pr-12 text-white sm:px-6 sm:pb-3.5 sm:pt-4 ${bookingModalAccentClass}`}
