@@ -32,11 +32,11 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 
 | Field | Value |
 |-------|--------|
-| **Date** | 2026-12-22 |
+| **Date** | 2026-12-24 |
 | **Branch** | `main` |
-| **Commit** | `2d0ab45` |
-| **Message** | Fix production TypeScript build errors for deploy |
-| **Summary** | Production `tsc` fixes: server (payment booking id, unused PDF helper, staff controller); client (enquire grid types, unused imports, booking form props). |
+| **Commit** | `85d8a15` |
+| **Message** | Admin UI: remove manual invoice create; tune booking modal size |
+| **Summary** | Invoices: removed + New invoice + create modal. Bookings: New booking modal taller/narrower. Added `changes.md` log. |
 
 **Pehla full app commit:** `3b9d3d6` — Initial Shabnam Venue app
 
@@ -68,7 +68,7 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 Jab bhi GitHub push ya VPS deploy ho, ek nayi line yahan add karo.
 
 ```
-2026-12-24 | LOCAL  | changes.md added — tracking file for push/deploy
+2026-12-24 | GITHUB | Push 85d8a15 — invoices UI + booking modal + changes.md
 2026-12-22 | VPS    | Deploy live @ 2d0ab45 — PM2 + Nginx + SSL
 2026-12-22 | GITHUB | Push 2d0ab45 — TS build fixes for production
 2026-12-22 | GITHUB | Push 3b9d3d6 — initial app to shabnamvenue repo
