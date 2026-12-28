@@ -34,7 +34,7 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 |-------|--------|
 | **Date** | 2026-12-28 |
 | **Branch** | `main` |
-| **Commit** | `fb8e589` |
+| **Commit** | `aee1351` |
 | **Message** | Contact page unique wedding hero image |
 | **Summary** | New `contact-hero-wedding.jpeg` (Unsplash); contact hero no longer shares About `about-hero-bg.jpeg`. |
 
@@ -68,7 +68,7 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 Jab bhi GitHub push ya VPS deploy ho, ek nayi line yahan add karo.
 
 ```
-2026-12-28 | GITHUB | Push fb8e589 — contact page unique wedding hero image
+2026-12-28 | GITHUB | Push aee1351 — contact page unique wedding hero image
 2026-12-28 | VPS    | Pull + client build @ db5b65f — enquire/contact/venue live
 2026-12-28 | GITHUB | Push db5b65f / 11e6445 — enquire/contact/venue public UI
 2026-12-24 | VPS    | Pull + client build @ 7be29ce — invoices + booking modal live
