@@ -48,13 +48,13 @@ export function PublicPageBanner({
   const subtitleBlock = subtitle ? (
     <p
       className={cn(
-        bookHero
-          ? 'mx-auto mt-4 max-w-3xl text-center font-sans text-sm font-light leading-relaxed text-white/95 sm:text-base md:mt-5 md:text-lg'
+        moodyHero
+          ? 'mx-auto mt-4 max-w-3xl text-center font-sans text-sm font-light leading-relaxed text-white/95 sm:text-base md:mt-5 md:text-lg md:leading-relaxed'
           : aboutHero
             ? 'public-tagline-italic text-base leading-relaxed text-white/95 sm:text-lg md:text-xl [text-shadow:0_1px_16px_rgba(0,0,0,0.4)]'
             : 'public-tagline-italic text-lg leading-relaxed text-white/95 md:text-xl [text-shadow:0_1px_16px_rgba(0,0,0,0.4)]',
-        !bookHero && centered && 'mx-auto max-w-2xl',
-        !bookHero && (taglineAfterLead ? 'mt-5' : 'mt-4')
+        !moodyHero && centered && 'mx-auto max-w-2xl',
+        !moodyHero && (taglineAfterLead ? 'mt-5' : 'mt-4')
       )}
     >
       {subtitle}
@@ -89,7 +89,7 @@ export function PublicPageBanner({
               : 'mx-auto w-full max-w-2xl rounded-lg bg-black/[0.22] px-4 py-5 backdrop-blur-[2px] sm:px-8 sm:py-7'),
           textPanel &&
             contactHero &&
-            'mx-auto mt-6 max-w-3xl bg-black/35 px-5 py-5 backdrop-blur-[3px] sm:mt-7 sm:px-8 sm:py-6 md:mt-8',
+            'mx-auto mt-6 max-w-3xl rounded-2xl border border-white/10 bg-black/30 px-5 py-5 shadow-lg backdrop-blur-md sm:mt-7 sm:px-8 sm:py-6 md:mt-8',
           centered && !textPanel && 'mx-auto w-full max-w-3xl text-center',
           centered && textPanel && 'text-center'
         )}
@@ -126,7 +126,11 @@ export function PublicPageBanner({
           alt=""
           className={cn(
             'absolute inset-0 h-full w-full object-cover',
-            moodyHero ? 'object-[center_42%]' : 'object-center'
+            contactHero
+              ? 'object-[center_45%] sm:object-center'
+              : moodyHero
+                ? 'object-[center_42%]'
+                : 'object-center'
           )}
           loading="eager"
           decoding="async"
@@ -138,11 +142,13 @@ export function PublicPageBanner({
       <div
         className={cn(
           'pointer-events-none absolute inset-0 bg-gradient-to-b',
-            moodyHero
-            ? 'from-black/55 via-black/42 to-black/55'
-            : aboutHero
-              ? 'from-black/40 via-black/22 to-black/32'
-              : 'from-black/30 via-black/20 to-black/30'
+          contactHero
+            ? 'from-black/62 via-black/38 to-black/58'
+            : moodyHero
+              ? 'from-black/55 via-black/42 to-black/55'
+              : aboutHero
+                ? 'from-black/40 via-black/22 to-black/32'
+                : 'from-black/30 via-black/20 to-black/30'
         )}
         aria-hidden
       />

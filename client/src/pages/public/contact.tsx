@@ -1,9 +1,16 @@
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { PublicPageBanner } from '@/components/public/public-page-banner'
-import { contactMapEmbedQuery, contactPageHero } from '@/data/contact-page'
+import { PublicVenueContactSection } from '@/components/public/public-venue-contact-section'
+import {
+  contactFormIntro,
+  contactMapEmbedQuery,
+  contactPageHero,
+  contactVenueIntro,
+} from '@/data/contact-page'
 import { referenceAssets } from '@/data/reference-assets'
 import { siteContact } from '@/data/site'
 import { submitContactMessage } from '@/lib/public-api'
@@ -18,8 +25,38 @@ const contactSchema = z.object({
 
 type ContactFormValues = z.infer<typeof contactSchema>
 
-const fieldClass =
-  'w-full border-0 border-b border-black/20 bg-transparent px-0 py-3 text-sm text-charcoal placeholder:text-charcoal/40 focus-visible:border-charcoal focus-visible:outline-none focus-visible:ring-0'
+const inputClass =
+  'h-11 w-full rounded-lg border border-black/15 bg-white px-3 text-sm text-charcoal shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/15'
+const textareaClass =
+  'min-h-32 w-full resize-y rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/15'
+const labelClass = 'text-xs font-semibold uppercase tracking-wide text-charcoal/70'
+
+const panelClass = 'overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm'
+const panelHeadClass = 'border-b border-black/[0.06] bg-neutral-50/90 px-5 py-4 sm:px-6'
+const panelBodyClass = 'px-5 py-5 sm:px-6 sm:py-6'
+
+const btnPrimary =
+  'inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-black px-8 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto'
+
+function ContactFormPanel({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  return (
+    <div className={panelClass}>
+      <div className={panelHeadClass}>
+        <h3 className="font-sans text-lg font-semibold tracking-tight text-charcoal">{title}</h3>
+        <p className="public-packages-body mt-1 text-sm">{description}</p>
+      </div>
+      <div className={panelBodyClass}>{children}</div>
+    </div>
+  )
+}
 
 export function ContactPage() {
   const [submitted, setSubmitted] = useState(false)
@@ -45,183 +82,163 @@ export function ContactPage() {
       })
       setSubmitted(true)
       reset()
+      document.getElementById('contact-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     } catch {
       setSubmitError('We could not send your message. Please try again or call us directly.')
     }
   }
 
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(contactMapEmbedQuery)}&output=embed`
-
   return (
-    <div className="public-contact-page overflow-x-clip">
+    <div className="public-packages-page overflow-x-clip">
       <PublicPageBanner
         contactHero
-        textPanel
+        eyebrow={contactPageHero.eyebrow}
         title={contactPageHero.title}
-        lead={contactPageHero.lead}
+        subtitle={contactPageHero.subtitle}
         imageSrc={referenceAssets.contact.hero}
-        imageAlt="Floral styling at Shabnam Venue"
+        imageAlt="Wedding table styling at Shabnam Venue"
       />
 
-      {/* Form + moss wall image */}
-      <section className="bg-white px-4 py-10 sm:px-6 sm:py-12 md:py-16 lg:py-20">
-        <div className="mx-auto grid max-w-6xl items-start gap-10 md:grid-cols-2 md:gap-12 lg:gap-16">
-          <div className="order-2 min-w-0 md:order-1">
-            <img
-              src={referenceAssets.contact.formMoss}
-              alt="Shabnam Venue entrance with living wall signage"
-              className="aspect-[4/5] w-full max-w-md rounded-xl object-cover shadow-sm sm:max-w-none sm:rounded-2xl md:aspect-[768/842] md:max-h-[42rem]"
-              loading="lazy"
-            />
-          </div>
-
-          <div className="order-1 min-w-0 md:order-2 md:py-2 lg:py-6">
-            <h2 className="public-tagline-italic text-3xl text-charcoal sm:text-4xl md:text-[2.35rem]">
-              Get in touch
-            </h2>
-
-            {submitted ? (
-              <p className="public-packages-body mt-8 max-w-md">
-                Thank you — your message has been sent. We will respond as soon as possible.
+      <section
+        id="contact-form"
+        className="scroll-mt-[var(--public-header-h)] bg-white px-4 py-10 sm:px-6 sm:py-12 md:py-16 lg:py-20"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:gap-14">
+            <div className="min-w-0">
+              <h2 className="public-tagline-italic text-3xl text-charcoal sm:text-4xl md:text-[2.35rem]">
+                {contactFormIntro.title}
+              </h2>
+              <p className="public-packages-body mt-3 max-w-lg">{contactFormIntro.subtitle}</p>
+              <p className="mt-2 text-xs text-charcoal/70 sm:text-sm">
+                For event dates and packages, use our{' '}
+                <Link to="/enquire" className="font-medium text-navy underline underline-offset-2">
+                  enquiry form
+                </Link>
+                .
               </p>
-            ) : (
-              <form onSubmit={handleSubmit(onSubmit)} className="mt-8 max-w-md space-y-1 sm:mt-10">
-                <Field id="firstName" label="Name*" error={errors.firstName?.message}>
-                  <input
-                    id="firstName"
-                    className={fieldClass}
-                    placeholder="Name*"
-                    autoComplete="given-name"
-                    {...register('firstName')}
-                  />
-                </Field>
-                <Field id="lastName" label="Last name*" error={errors.lastName?.message}>
-                  <input
-                    id="lastName"
-                    className={fieldClass}
-                    placeholder="Last name*"
-                    autoComplete="family-name"
-                    {...register('lastName')}
-                  />
-                </Field>
-                <Field id="email" label="Email*" error={errors.email?.message}>
-                  <input
-                    id="email"
-                    type="email"
-                    className={fieldClass}
-                    placeholder="Email*"
-                    autoComplete="email"
-                    {...register('email')}
-                  />
-                </Field>
-                <Field id="message" label="Message*" error={errors.message?.message} className="pt-2">
-                  <textarea
-                    id="message"
-                    rows={5}
-                    className={cn(fieldClass, 'resize-y min-h-[8rem]')}
-                    placeholder="Message*"
-                    {...register('message')}
-                  />
-                </Field>
-                {submitError ? <p className="pt-2 text-sm text-danger">{submitError}</p> : null}
-                <div className="pt-6">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="inline-flex h-11 w-full min-w-[9rem] items-center justify-center rounded-full bg-black px-10 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60 sm:w-auto"
+
+              <div className="mt-6 sm:mt-8">
+                {submitted ? (
+                  <ContactFormPanel
+                    title="Message sent"
+                    description="Thank you — we have received your message."
                   >
-                    {isSubmitting ? 'Sending…' : 'Submit'}
-                  </button>
-                </div>
-              </form>
-            )}
+                    <p className="public-packages-body text-sm">
+                      We will respond as soon as possible. For urgent questions, call{' '}
+                      <a href={siteContact.phoneHref} className="font-medium text-navy underline">
+                        {siteContact.phone}
+                      </a>{' '}
+                      or WhatsApp us.
+                    </p>
+                    <button
+                      type="button"
+                      className={cn(btnPrimary, 'mt-6')}
+                      onClick={() => setSubmitted(false)}
+                    >
+                      Send another message
+                    </button>
+                  </ContactFormPanel>
+                ) : (
+                  <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                    <ContactFormPanel
+                      title="Send a message"
+                      description="We read every message and reply during enquiry hours."
+                    >
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <Field label="First name" error={errors.firstName?.message}>
+                          <input
+                            id="firstName"
+                            className={inputClass}
+                            autoComplete="given-name"
+                            {...register('firstName')}
+                          />
+                        </Field>
+                        <Field label="Last name" error={errors.lastName?.message}>
+                          <input
+                            id="lastName"
+                            className={inputClass}
+                            autoComplete="family-name"
+                            {...register('lastName')}
+                          />
+                        </Field>
+                        <Field label="Email" error={errors.email?.message} className="sm:col-span-2">
+                          <input
+                            id="email"
+                            type="email"
+                            className={inputClass}
+                            autoComplete="email"
+                            {...register('email')}
+                          />
+                        </Field>
+                        <Field label="Message" error={errors.message?.message} className="sm:col-span-2">
+                          <textarea id="message" className={textareaClass} {...register('message')} />
+                        </Field>
+                      </div>
+                      {submitError ? <p className="mt-4 text-sm text-danger">{submitError}</p> : null}
+                      <div className="mt-6 border-t border-black/[0.06] pt-6">
+                        <button type="submit" disabled={isSubmitting} className={btnPrimary}>
+                          {isSubmitting ? 'Sending…' : 'Submit message'}
+                        </button>
+                      </div>
+                    </ContactFormPanel>
+                  </form>
+                )}
+              </div>
+            </div>
+
+            <aside className="flex min-w-0 flex-col gap-5 sm:gap-6 lg:sticky lg:top-[calc(var(--public-header-h)+1rem)] lg:self-start lg:gap-7">
+              <img
+                src={referenceAssets.contact.formMoss}
+                alt="Shabnam Venue entrance with living wall signage"
+                className="aspect-[16/10] w-full shrink-0 rounded-2xl object-cover shadow-md lg:aspect-[4/5] lg:max-h-[min(36rem,52vh)]"
+                loading="lazy"
+              />
+              <div className="shrink-0 rounded-2xl border border-black/10 bg-neutral-50/90 p-5 shadow-sm sm:p-6">
+                <p className="text-xs font-semibold uppercase tracking-wide text-charcoal/70">
+                  Planning an event?
+                </p>
+                <p className="public-packages-body mt-2 text-sm">
+                  Tell us your date, guest count, and package preference on the enquiry form for a faster
+                  quote.
+                </p>
+                <Link
+                  to="/enquire"
+                  className={cn(btnPrimary, 'mt-4 no-underline sm:mt-5')}
+                >
+                  Enquire now
+                </Link>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
 
-      {/* Address / contact band */}
-      <section className="border-t border-black/[0.06] bg-[#ededed] px-4 py-10 sm:px-6 sm:py-12 md:py-14">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)_minmax(0,1fr)] md:items-start md:gap-8 lg:gap-12">
-          <p className="public-tagline-italic text-2xl leading-tight text-charcoal sm:text-3xl md:text-[2rem] lg:text-[2.25rem]">
-            Your Occasion Our Creation~
-          </p>
-
-          <div>
-            <h3 className="text-sm font-semibold text-charcoal">Address</h3>
-            <p className="public-packages-body mt-2 text-charcoal/85">{siteContact.address.full}</p>
-          </div>
-
-          <div>
-            <h3 className="text-sm font-semibold text-charcoal">Contact</h3>
-            <ul className="public-packages-body mt-2 space-y-1 text-charcoal/85">
-              <li>
-                <a href={siteContact.phoneHref} className="hover:text-navy">
-                  {siteContact.phone}
-                </a>
-              </li>
-              <li>
-                <a href={siteContact.emailHref} className="underline underline-offset-2 hover:text-navy">
-                  {siteContact.email}
-                </a>
-              </li>
-            </ul>
-            <a
-              href={siteContact.whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-5 inline-flex items-center justify-center rounded-md bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#20bd5a]"
-            >
-              WhatsApp Now
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Outdoor photo + map */}
-      <section className="bg-[#ededed] px-4 pb-10 sm:px-6 sm:pb-12 md:pb-14">
-        <div className="mx-auto grid max-w-6xl gap-4 sm:gap-5 md:grid-cols-2 md:gap-6">
-          <img
-            src={referenceAssets.contact.mapSide}
-            alt="Outdoor space at Shabnam Venue"
-            className="aspect-[16/11] w-full rounded-xl object-cover sm:rounded-2xl md:aspect-[1440/913] md:min-h-[14rem]"
-            loading="lazy"
-          />
-          <div className="overflow-hidden rounded-xl sm:rounded-2xl">
-            <iframe
-              title="Shabnam Venue on Google Maps"
-              src={mapSrc}
-              className="aspect-[16/11] min-h-[14rem] w-full border-0 md:aspect-auto md:h-full md:min-h-[14rem]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
-          </div>
-        </div>
-      </section>
+      <PublicVenueContactSection
+        title={contactVenueIntro.title}
+        body={contactVenueIntro.body}
+        mapQuery={contactMapEmbedQuery}
+      />
     </div>
   )
 }
 
 function Field({
-  id,
   label,
   error,
   className,
   children,
 }: {
-  id: string
   label: string
   error?: string
   className?: string
   children: ReactNode
 }) {
   return (
-    <div className={className}>
-      <label className="sr-only" htmlFor={id}>
-        {label}
-      </label>
+    <div className={cn('space-y-2', className)}>
+      <label className={labelClass}>{label}</label>
       {children}
-      {error ? <p className="pt-1 text-xs text-danger">{error}</p> : null}
+      {error ? <p className="text-xs text-danger">{error}</p> : null}
     </div>
   )
 }

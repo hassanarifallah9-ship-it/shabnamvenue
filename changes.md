@@ -32,11 +32,11 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 
 | Field | Value |
 |-------|--------|
-| **Date** | 2026-12-24 |
+| **Date** | 2026-12-28 |
 | **Branch** | `main` |
-| **Commit** | `85d8a15` |
-| **Message** | Admin UI: remove manual invoice create; tune booking modal size |
-| **Summary** | Invoices: removed + New invoice + create modal. Bookings: New booking modal taller/narrower. Added `changes.md` log. |
+| **Commit** | _(after push — see `git log -1`)_ |
+| **Message** | Redesign enquire/contact public pages; venue card UI |
+| **Summary** | Enquire/contact redesign, FAQ anim, contact hero wedding image, journey section on enquire only, venue View More removed, shared venue contact block. |
 
 **Pehla full app commit:** `3b9d3d6` — Initial Shabnam Venue app
 
@@ -46,9 +46,9 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 
 | Field | Value |
 |-------|--------|
-| **Date** | 2026-12-22 |
-| **Commit on server** | `2d0ab45` (same as GitHub above) |
-| **Steps done** | `git clone` → `server/.env` → `npm install` (server + client) → `prisma migrate deploy` → `prisma:seed` → `build` (server + client) → PM2 `shabnam-api` → Nginx `shabnam-venue` → Certbot SSL `softsmark.online` + `www` |
+| **Date** | 2026-12-24 |
+| **Commit on server** | `7be29ce` (matches `origin/main`) |
+| **Steps done** | `git pull origin main` → `npm --prefix client run build` (client-only UI update) |
 | **Live** | https://softsmark.online |
 
 **Note:** `shabnam` MySQL user password manual login kabhi `.env` se mismatch ho sakta hai; root se `mysql shabnam_venue` se tables verify ho chuki hain. App `.env` ke `DATABASE_URL` se chal rahi hai.
@@ -59,7 +59,7 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 
 | Date added | Description |
 |------------|-------------|
-| _(empty — see Last push / Last deploy after deploy)_ |
+| _(empty after push — update Last deploy when VPS pull done)_ |
 
 ---
 
@@ -68,7 +68,9 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 Jab bhi GitHub push ya VPS deploy ho, ek nayi line yahan add karo.
 
 ```
-2026-12-24 | GITHUB | Push 85d8a15 — invoices UI + booking modal + changes.md
+2026-12-28 | GITHUB | Push — enquire/contact/venue public UI (see commit message)
+2026-12-24 | VPS    | Pull + client build @ 7be29ce — invoices + booking modal live
+2026-12-24 | GITHUB | Push 7be29ce / 85d8a15 — admin UI + changes.md log
 2026-12-22 | VPS    | Deploy live @ 2d0ab45 — PM2 + Nginx + SSL
 2026-12-22 | GITHUB | Push 2d0ab45 — TS build fixes for production
 2026-12-22 | GITHUB | Push 3b9d3d6 — initial app to shabnamvenue repo

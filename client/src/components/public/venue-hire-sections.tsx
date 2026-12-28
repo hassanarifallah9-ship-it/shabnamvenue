@@ -28,14 +28,6 @@ function VenuePrivateCelebrationCard({ card }: { card: VenueHireCardItem }) {
         <p className="mt-3 flex-1 font-sans text-sm leading-relaxed text-white/68 sm:text-[0.9375rem]">
           {card.description}
         </p>
-        {card.viewMore ? (
-          <Link
-            to="/enquire"
-            className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-gradient-to-b from-[#34b355] to-[#5fd46f] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-[filter] hover:brightness-105 sm:mt-6"
-          >
-            View More
-          </Link>
-        ) : null}
       </div>
     </article>
   )

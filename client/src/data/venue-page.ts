@@ -17,7 +17,6 @@ export type VenueHireCardItem = {
   title: string
   description: string
   image: string
-  viewMore?: boolean
 }
 
 export type VenueBusinessCardItem = VenueHireCardItem & {
@@ -77,7 +76,6 @@ export const venuePrivateCelebrations = {
       description:
         'Whatever the occasion, whatever the scale — our flexible spaces and dedicated team deliver celebrations crafted entirely around you.',
       image: venueHireCardImage(8),
-      viewMore: true,
     },
   ] satisfies VenueHireCardItem[],
 } as const

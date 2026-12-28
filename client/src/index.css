@@ -524,6 +524,57 @@
     animation: booking-event-shimmer 10s ease infinite;
   }
 
+  @keyframes enquire-faq-glow {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.35;
+    }
+    50% {
+      transform: scale(1.06);
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes enquire-faq-ring {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes enquire-faq-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  .enquire-faq-glow {
+    animation: enquire-faq-glow 5s ease-in-out infinite;
+  }
+
+  .enquire-faq-ring {
+    animation: enquire-faq-ring 28s linear infinite;
+  }
+
+  .enquire-faq-float {
+    animation: enquire-faq-float 6s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .enquire-faq-glow,
+    .enquire-faq-ring,
+    .enquire-faq-float {
+      animation: none;
+    }
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

@@ -25,53 +25,27 @@ export const enquireCtaBand = {
 
 export const enquireFaqs = [
   {
-    question: 'How to book?',
-    answer: 'Simply fill out the enquiry form with your event details and preferred dates.',
-  },
-  {
-    question: 'Available dates?',
-    answer: 'Please contact us directly to check venue availability for your desired dates.',
-  },
-  {
-    question: 'Contact details?',
+    question: 'How do I book?',
     answer:
-      'Our venue reservation includes space rental, basic seating arrangements, and access to on-site facilities.',
+      'Complete the enquiry form on this page with your event date, guest numbers, and package preference. Our team will contact you to confirm availability and next steps. Submitting an enquiry does not reserve the date.',
   },
   {
-    question: 'Cancellation policy?',
-    answer: 'Cancellations must be made at least 7 days before the event to avoid fees.',
+    question: 'How do I check available dates?',
+    answer:
+      'Tell us your preferred date in the form. We will check the calendar and come back to you — usually by phone, email, or WhatsApp depending on what you choose.',
   },
   {
-    question: 'What is included?',
-    answer: 'Reach us via the contact form or call our office during business hours.',
-  },
-] as const
-
-export const enquireVenueGrid = [
-  {
-    label: 'Address',
-    value: siteContact.address.full.replace(', UK', ', United Kingdom'),
+    question: 'How can I contact Shabnam Venue?',
+    answer: `Call ${siteContact.phone}, email ${siteContact.email}, use the contact page, or message us on WhatsApp. Office enquiry hours are listed above.`,
   },
   {
-    label: 'Phone Number',
-    value: siteContact.phone,
-    href: siteContact.phoneHref,
+    question: 'What is your cancellation policy?',
+    answer:
+      'Cancellation terms depend on your booking contract and how close you are to the event date. We will explain these clearly before you confirm and pay a deposit.',
   },
   {
-    label: 'Email',
-    value: siteContact.email,
-    href: siteContact.emailHref,
-  },
-  {
-    label: 'Enquiry Hours',
-    value: `Mon- Fri: 11am - 6pm\nSat- Sun: 1pm -8pm`,
-  },
-  {
-    label: 'Venue Available',
-    value: 'Mon- Sun',
-  },
-  {
-    label: 'WhatsApp',
-    whatsapp: true as const,
+    question: 'What is included with hire?',
+    answer:
+      'Every package includes the main hall, bridal room, serving kitchen, and security staffing as described on the Packages page. Catering and paid extras are quoted separately.',
   },
 ] as const

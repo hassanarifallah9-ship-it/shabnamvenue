@@ -52,7 +52,8 @@ export const referenceAssets = {
     sideImage: '/assets/images/reference/enquire-side.jpeg',
   },
   contact: {
-    hero: '/assets/images/reference/contact-hero.jpeg',
+    /** Wedding / reception styling — contact page hero */
+    hero: '/assets/images/reference/about-hero-bg.jpeg',
     formMoss: '/assets/images/reference/contact-form-moss.jpeg',
     mapSide: '/assets/images/reference/contact-map-side.jpeg',
   },

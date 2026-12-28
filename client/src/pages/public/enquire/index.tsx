@@ -1,22 +1,17 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import axios from 'axios'
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/components/ui/toast'
 import { PageSkeleton } from '@/components/ui/skeleton'
-import {
-  EnquireCtaBand,
-  EnquireFaqSection,
-  EnquireVenueSection,
-} from '@/components/public/enquire-page-sections'
+import { CompanyEnquiryJourneySection } from '@/components/public/company-enquiry-journey-section'
+import { EnquireFaqSection } from '@/components/public/enquire-page-sections'
 import { PublicPageBanner } from '@/components/public/public-page-banner'
 import { enquireFormIntro, enquirePageHero } from '@/data/enquire-page'
 import { referenceAssets } from '@/data/reference-assets'
@@ -35,6 +30,89 @@ import {
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
   return <p className="mt-1 text-xs text-danger">{message}</p>
+}
+
+const enquireInputClass =
+  'h-11 w-full rounded-lg border border-black/15 bg-white px-3 text-sm text-charcoal shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/15'
+const enquireTextareaClass =
+  'min-h-28 w-full resize-y rounded-lg border border-black/15 bg-white px-3 py-2.5 text-sm text-charcoal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/15'
+const enquireLabelClass = 'text-xs font-semibold uppercase tracking-wide text-charcoal/70'
+
+const enquirePanelClass = 'overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm'
+const enquirePanelHeadClass = 'border-b border-black/[0.06] bg-neutral-50/90 px-5 py-4 sm:px-6'
+const enquirePanelBodyClass = 'px-5 py-5 sm:px-6 sm:py-6'
+
+const btnPrimary =
+  'inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-black px-8 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50 sm:w-auto'
+const btnOutline =
+  'inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-black/15 bg-white px-6 text-sm font-medium text-charcoal transition-colors hover:bg-neutral-50 disabled:opacity-50 sm:w-auto'
+
+function EnquireStepper({
+  step,
+  steps,
+}: {
+  step: number
+  steps: typeof stepMeta
+}) {
+  const progress = ((step + 1) / steps.length) * 100
+  return (
+    <nav aria-label="Enquiry progress" className="mt-6 sm:mt-8">
+      <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-black/10">
+        <div
+          className="h-full rounded-full bg-charcoal transition-[width] duration-300 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+      <ol className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+        {steps.map((item, index) => {
+          const done = index < step
+          const active = index === step
+          return (
+            <li
+              key={item.id}
+              className={cn(
+                'flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+                active && 'bg-charcoal text-white',
+                done && !active && 'bg-gold/20 text-charcoal',
+                !active && !done && 'border border-black/10 bg-white text-charcoal/60'
+              )}
+            >
+              <span
+                className={cn(
+                  'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px]',
+                  active && 'bg-white/20',
+                  done && !active && 'bg-white'
+                )}
+              >
+                {done ? <Check className="h-3 w-3" /> : index + 1}
+              </span>
+              <span className="max-w-[7.5rem] truncate sm:max-w-none">{item.title}</span>
+            </li>
+          )
+        })}
+      </ol>
+    </nav>
+  )
+}
+
+function EnquireFormPanel({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description: string
+  children: ReactNode
+}) {
+  return (
+    <div className={enquirePanelClass}>
+      <div className={enquirePanelHeadClass}>
+        <h3 className="font-sans text-lg font-semibold tracking-tight text-charcoal">{title}</h3>
+        <p className="public-packages-body mt-1 text-sm">{description}</p>
+      </div>
+      <div className={enquirePanelBodyClass}>{children}</div>
+    </div>
+  )
 }
 
 const enquireHeroImage = referenceAssets.enquire.hero
@@ -134,12 +212,12 @@ export function EnquirePage() {
     }
 
     setStep((s) => Math.min(s + 1, stepMeta.length - 1))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document.getElementById('enquire-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const goBack = () => {
     setStep((s) => Math.max(s - 1, 0))
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    document.getElementById('enquire-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const submitValues = async (values: EnquiryFormValues) => {
@@ -188,42 +266,43 @@ export function EnquirePage() {
       <div className="public-packages-page overflow-x-clip">
         <EnquirePageHero title="Thank you" subtitle="Your enquiry has been received." />
         <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
-          <Card className="border-gold/30 shadow-md">
-            <CardHeader className="text-center">
-              <Badge variant="gold" className="mx-auto mb-2">
+          <div className={cn(enquirePanelClass, 'border-gold/40')}>
+            <div className="space-y-4 px-6 py-8 text-center sm:px-8 sm:py-10">
+              <Badge variant="gold" className="mx-auto">
                 Enquiry received
               </Badge>
-              <CardTitle className="font-display text-3xl">Thank you for your enquiry!</CardTitle>
-              <CardDescription className="text-base">
-                Reference number: <span className="font-semibold text-navy">{reference}</span>
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm text-muted">
-              <p>
-                Our team will review your event requirements and contact you to discuss availability,
-                arrangements and pricing.
+              <h2 className="public-tagline-italic text-3xl text-charcoal sm:text-4xl">
+                Thank you for your enquiry!
+              </h2>
+              <p className="public-packages-body text-base">
+                Reference: <span className="font-semibold text-navy">{reference}</span>
               </p>
-              <p>
-                Please note that submitting an enquiry does not reserve your event date or confirm a
-                booking. No payment is required at this stage.
-              </p>
-              <p>
-                When you are ready to proceed, deposits are arranged offline by BACS, cash at the
-                venue, or card at the venue — never through this website.
-              </p>
-              <div className="flex flex-wrap justify-center gap-3 pt-4">
-                <Link to="/">
-                  <Button variant="outline">Back to home</Button>
+              <div className="space-y-4 text-left text-sm text-charcoal/85">
+                <p>
+                  Our team will review your event requirements and contact you to discuss availability,
+                  arrangements and pricing.
+                </p>
+                <p>
+                  Submitting an enquiry does not reserve your date or confirm a booking. No payment is
+                  required at this stage.
+                </p>
+                <p>
+                  Deposits are arranged offline by BACS, cash at the venue, or card at the venue — never
+                  through this website.
+                </p>
+              </div>
+              <div className="flex flex-col justify-center gap-3 pt-4 sm:flex-row">
+                <Link to="/" className={cn(btnOutline, 'no-underline')}>
+                  Back to home
                 </Link>
-                <Link to="/contact">
-                  <Button className="bg-[#176be0] text-white hover:bg-[#155bc4]">Contact us</Button>
+                <Link to="/contact" className={cn(btnPrimary, 'no-underline')}>
+                  Contact us
                 </Link>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
-        <EnquireVenueSection />
-        <EnquireCtaBand />
+        <CompanyEnquiryJourneySection />
       </div>
     )
   }
@@ -234,50 +313,36 @@ export function EnquirePage() {
     <div className="public-packages-page overflow-x-clip">
       <EnquirePageHero title={enquirePageHero.title} subtitle={enquirePageHero.subtitle} />
 
-      <section className="bg-white px-4 py-10 sm:px-6 sm:py-12 md:py-16 lg:py-20">
-        <div className="mx-auto grid max-w-6xl items-start gap-10 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-12 lg:gap-14 xl:gap-16">
-          <div className="min-w-0">
-            <h2 className="public-tagline-italic text-3xl text-charcoal sm:text-4xl md:text-[2.35rem]">
-              {enquireFormIntro.title}
-            </h2>
-            <p className="public-packages-body mt-3 max-w-lg">{enquireFormIntro.subtitle}</p>
-            <p className="mt-2 text-xs text-charcoal/70 sm:text-sm">
-              No account required. This form does not take payment — our team will review
-              availability and prepare a quotation.
-            </p>
+      <section
+        id="enquire-form"
+        className="scroll-mt-[var(--public-header-h)] bg-white px-4 py-10 sm:px-6 sm:py-12 md:py-16 lg:py-20"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:gap-14">
+            <div className="min-w-0">
+              <h2 className="public-tagline-italic text-3xl text-charcoal sm:text-4xl md:text-[2.35rem]">
+                {enquireFormIntro.title}
+              </h2>
+              <p className="public-packages-body mt-3 max-w-lg">{enquireFormIntro.subtitle}</p>
+              <p className="mt-2 text-xs text-charcoal/70 sm:text-sm">
+                No account required. This form does not take payment — our team will review availability
+                and prepare a quotation.
+              </p>
 
-            <ol className="mb-6 mt-8 flex flex-wrap gap-2 sm:mb-8">
-              {stepMeta.map((item, index) => (
-                <li
-                  key={item.id}
-                  className={cn(
-                    'flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-medium sm:gap-2 sm:px-3 sm:text-xs',
-                    index === step
-                      ? 'bg-[#176be0] text-white'
-                      : index < step
-                        ? 'bg-[#176be0]/15 text-[#0c4a9c]'
-                        : 'border border-border bg-white text-muted'
-                  )}
-                >
-                  {index < step ? <Check className="h-3.5 w-3.5 shrink-0" /> : <span>{index + 1}</span>}
-                  <span className="max-w-[9rem] truncate sm:max-w-none sm:whitespace-normal">
-                    {item.title}
-                  </span>
-                </li>
-              ))}
-            </ol>
+              <EnquireStepper step={step} steps={stepMeta} />
 
-            <form onSubmit={onSubmit} className="space-y-6" noValidate>
-        {step === 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Event information</CardTitle>
-              <CardDescription>Tell us about the occasion you are planning.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="eventType">Event type</Label>
-                <Select id="eventType" {...register('eventType')}>
+              <form onSubmit={onSubmit} className="mt-6 space-y-6 sm:mt-8" noValidate>
+                {step === 0 && (
+                  <EnquireFormPanel
+                    title="Event information"
+                    description="Tell us about the occasion you are planning."
+                  >
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="eventType" className={enquireLabelClass}>
+                          Event type
+                        </Label>
+                        <Select id="eventType" className={enquireInputClass} {...register('eventType')}>
                   {['Wedding', 'Mehndi', 'Reception', 'Birthday', 'Corporate Event', 'Other'].map(
                     (type) => (
                       <option key={type} value={type}>
@@ -288,39 +353,50 @@ export function EnquirePage() {
                 </Select>
                 <FieldError message={errors.eventType?.message} />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="eventDate">Preferred event date</Label>
-                <Input id="eventDate" type="date" {...register('eventDate')} />
+                      <div className="space-y-2">
+                        <Label htmlFor="eventDate" className={enquireLabelClass}>
+                          Preferred event date
+                        </Label>
+                        <Input
+                          id="eventDate"
+                          type="date"
+                          className={enquireInputClass}
+                          {...register('eventDate')}
+                        />
                 <FieldError message={errors.eventDate?.message} />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="expectedGuests">Expected number of guests</Label>
-                <Input
-                  id="expectedGuests"
-                  type="number"
-                  min={1}
-                  {...register('expectedGuests', { valueAsNumber: true })}
-                />
+                      <div className="space-y-2">
+                        <Label htmlFor="expectedGuests" className={enquireLabelClass}>
+                          Expected number of guests
+                        </Label>
+                        <Input
+                          id="expectedGuests"
+                          type="number"
+                          min={1}
+                          className={enquireInputClass}
+                          {...register('expectedGuests', { valueAsNumber: true })}
+                        />
                 <FieldError message={errors.expectedGuests?.message} />
               </div>
-              <div className="space-y-2 md:col-span-2">
-                <Label>Time of day</Label>
-                <div className="mt-2 grid gap-3 sm:grid-cols-3">
-                  {(
-                    [
-                      { value: 'MORNING', label: 'Morning', hint: 'Daytime slot' },
-                      { value: 'EVENING', label: 'Evening', hint: 'Evening slot' },
-                      { value: 'NIGHT', label: 'Night', hint: 'Night slot' },
-                    ] as const
-                  ).map((option) => (
-                    <label
-                      key={option.value}
-                      className={`flex cursor-pointer gap-3 rounded-lg border p-4 ${
-                        values.eventTimeSlot === option.value
-                          ? 'border-gold bg-gold/5'
-                          : 'border-border bg-white'
-                      }`}
-                    >
+                      <div className="space-y-2 md:col-span-2">
+                        <Label className={enquireLabelClass}>Time of day</Label>
+                        <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                          {(
+                            [
+                              { value: 'MORNING', label: 'Morning', hint: 'Daytime slot' },
+                              { value: 'EVENING', label: 'Evening', hint: 'Evening slot' },
+                              { value: 'NIGHT', label: 'Night', hint: 'Night slot' },
+                            ] as const
+                          ).map((option) => (
+                            <label
+                              key={option.value}
+                              className={cn(
+                                'flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors',
+                                values.eventTimeSlot === option.value
+                                  ? 'border-gold bg-gold/10 shadow-sm'
+                                  : 'border-black/10 bg-white hover:border-black/20'
+                              )}
+                            >
                       <input
                         type="radio"
                         value={option.value}
@@ -333,82 +409,101 @@ export function EnquirePage() {
                       </span>
                     </label>
                   ))}
-                </div>
-                <FieldError message={errors.eventTimeSlot?.message} />
-              </div>
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="eventDescription">Short event description</Label>
-                <textarea
-                  id="eventDescription"
-                  className="min-h-24 w-full rounded-md border border-border bg-white px-3 py-2 text-sm"
-                  {...register('eventDescription')}
-                />
-              </div>
-            </CardContent>
-          </Card>
-        )}
+                        </div>
+                        <FieldError message={errors.eventTimeSlot?.message} />
+                      </div>
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="eventDescription" className={enquireLabelClass}>
+                          Short event description
+                        </Label>
+                        <textarea
+                          id="eventDescription"
+                          className={enquireTextareaClass}
+                          {...register('eventDescription')}
+                        />
+                      </div>
+                    </div>
+                  </EnquireFormPanel>
+                )}
 
-        {step === 1 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Your details</CardTitle>
-              <CardDescription>How should we contact you about this enquiry?</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="fullName">Full name</Label>
-                <Input id="fullName" {...register('fullName')} />
+                {step === 1 && (
+                  <EnquireFormPanel
+                    title="Your details"
+                    description="How should we contact you about this enquiry?"
+                  >
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="fullName" className={enquireLabelClass}>
+                          Full name
+                        </Label>
+                        <Input id="fullName" className={enquireInputClass} {...register('fullName')} />
                 <FieldError message={errors.fullName?.message} />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email address</Label>
-                <Input id="email" type="email" {...register('email')} />
-                <FieldError message={errors.email?.message} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone number</Label>
-                <Input id="phone" {...register('phone')} />
-                <FieldError message={errors.phone?.message} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="altPhone">Alternative phone (optional)</Label>
-                <Input id="altPhone" {...register('altPhone')} />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="preferredContactMethod">Preferred contact method</Label>
-                <Select id="preferredContactMethod" {...register('preferredContactMethod')}>
-                  <option value="PHONE">Phone</option>
-                  <option value="EMAIL">Email</option>
-                  <option value="WHATSAPP">WhatsApp</option>
-                </Select>
-              </div>
-              <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="address">Address (optional)</Label>
-                <Input id="address" {...register('address')} />
-              </div>
-            </CardContent>
-          </Card>
-        )}
+                      <div className="space-y-2">
+                        <Label htmlFor="email" className={enquireLabelClass}>
+                          Email address
+                        </Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          className={enquireInputClass}
+                          {...register('email')}
+                        />
+                        <FieldError message={errors.email?.message} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="phone" className={enquireLabelClass}>
+                          Phone number
+                        </Label>
+                        <Input id="phone" className={enquireInputClass} {...register('phone')} />
+                        <FieldError message={errors.phone?.message} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="altPhone" className={enquireLabelClass}>
+                          Alternative phone (optional)
+                        </Label>
+                        <Input id="altPhone" className={enquireInputClass} {...register('altPhone')} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="preferredContactMethod" className={enquireLabelClass}>
+                          Preferred contact method
+                        </Label>
+                        <Select
+                          id="preferredContactMethod"
+                          className={enquireInputClass}
+                          {...register('preferredContactMethod')}
+                        >
+                          <option value="PHONE">Phone</option>
+                          <option value="EMAIL">Email</option>
+                          <option value="WHATSAPP">WhatsApp</option>
+                        </Select>
+                      </div>
+                      <div className="space-y-2 md:col-span-2">
+                        <Label htmlFor="address" className={enquireLabelClass}>
+                          Address (optional)
+                        </Label>
+                        <Input id="address" className={enquireInputClass} {...register('address')} />
+                      </div>
+                    </div>
+                  </EnquireFormPanel>
+                )}
 
-        {step === 2 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Preferred venue package</CardTitle>
-              <CardDescription>
-                Select a package or ask us for advice. Prices shown are package hire rates —
-                optional extras are quoted separately by our team.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+                {step === 2 && (
+                  <EnquireFormPanel
+                    title="Preferred venue package"
+                    description="Select a package or ask us for advice. Hire rates are shown — optional extras are quoted separately."
+                  >
+                    <div className="space-y-4">
               <div className="grid gap-3">
                 {packages.map((pkg) => (
                   <label
                     key={pkg.id}
-                    className={`flex cursor-pointer gap-4 rounded-lg border p-4 ${
+                    className={cn(
+                      'flex cursor-pointer gap-4 rounded-xl border p-4 transition-colors',
                       packageSelectionType === pkg.code
-                        ? 'border-gold bg-gold/5'
-                        : 'border-border bg-white'
-                    }`}
+                        ? 'border-gold bg-gold/10 shadow-sm'
+                        : 'border-black/10 bg-white hover:border-black/20'
+                    )}
                   >
                     <input
                       type="radio"
@@ -440,11 +535,12 @@ export function EnquirePage() {
                 ].map((option) => (
                   <label
                     key={option.value}
-                    className={`flex cursor-pointer gap-3 rounded-lg border p-4 ${
+                    className={cn(
+                      'flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors',
                       packageSelectionType === option.value
-                        ? 'border-gold bg-gold/5'
-                        : 'border-border bg-white'
-                    }`}
+                        ? 'border-gold bg-gold/10 shadow-sm'
+                        : 'border-black/10 bg-white hover:border-black/20'
+                    )}
                   >
                     <input
                       type="radio"
@@ -476,27 +572,26 @@ export function EnquirePage() {
 
               {(packageSelectionType === 'CUSTOM' || packageSelectionType === 'NOT_SURE') && (
                 <div className="space-y-2">
-                  <Label htmlFor="customPackageNotes">Tell us more (optional)</Label>
+                  <Label htmlFor="customPackageNotes" className={enquireLabelClass}>
+                    Tell us more (optional)
+                  </Label>
                   <textarea
                     id="customPackageNotes"
-                    className="min-h-24 w-full rounded-md border border-border bg-white px-3 py-2 text-sm"
+                    className={enquireTextareaClass}
                     {...register('customPackageNotes')}
                   />
                 </div>
               )}
-            </CardContent>
-          </Card>
-        )}
+                    </div>
+                  </EnquireFormPanel>
+                )}
 
-        {step === 3 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Extra requirements</CardTitle>
-              <CardDescription>
-                See what is already included. If you need more, tell us in the note below.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
+                {step === 3 && (
+                  <EnquireFormPanel
+                    title="Extra requirements"
+                    description="See what is already included. If you need more, tell us in the note below."
+                  >
+                    <div className="space-y-6">
               <div>
                 <p className="text-sm font-semibold text-navy">Already included with every event</p>
                 <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-charcoal">
@@ -515,29 +610,27 @@ export function EnquirePage() {
               </p>
 
               <div className="space-y-2">
-                <Label htmlFor="facilitiesNotes">Anything else to note?</Label>
+                <Label htmlFor="facilitiesNotes" className={enquireLabelClass}>
+                  Anything else to note?
+                </Label>
                 <textarea
                   id="facilitiesNotes"
-                  className="min-h-24 w-full rounded-md border border-border bg-white px-3 py-2 text-sm"
+                  className={enquireTextareaClass}
                   placeholder="e.g. extra room, extra security, or any other request"
                   {...register('facilitiesNotes')}
                 />
               </div>
-            </CardContent>
-          </Card>
-        )}
+                    </div>
+                  </EnquireFormPanel>
+                )}
 
-        {step === 4 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Review & submit</CardTitle>
-              <CardDescription>
-                Check your details, then send your free enquiry. No booking or payment is made at
-                this stage.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm">
-              <div className="grid gap-3 rounded-lg bg-ivory p-4 md:grid-cols-2">
+                {step === 4 && (
+                  <EnquireFormPanel
+                    title="Review & submit"
+                    description="Check your details, then send your free enquiry. No booking or payment is made at this stage."
+                  >
+                    <div className="space-y-4 text-sm text-charcoal">
+                      <div className="grid gap-3 rounded-xl border border-black/[0.06] bg-ivory/80 p-4 md:grid-cols-2">
                 <p>
                   <span className="text-muted">Event:</span> {values.eventType} on {values.eventDate}
                 </p>
@@ -625,57 +718,56 @@ export function EnquirePage() {
                   payment. Alcohol is strictly prohibited at Shabnam Venue.
                 </span>
               </label>
-              <FieldError message={errors.nonBookingAcknowledged?.message} />
-            </CardContent>
-          </Card>
-        )}
+                        <FieldError message={errors.nonBookingAcknowledged?.message} />
+                    </div>
+                  </EnquireFormPanel>
+                )}
 
-            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full sm:w-auto"
-                onClick={goBack}
-                disabled={step === 0 || submitting}
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Back
-              </Button>
-              {step < stepMeta.length - 1 ? (
-                <Button
-                  type="button"
-                  className="w-full bg-[#176be0] text-white hover:bg-[#155bc4] sm:w-auto"
-                  onClick={() => void goNext()}
-                >
-                  Continue
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  className="w-full bg-[#176be0] text-white hover:bg-[#155bc4] sm:w-auto"
-                  disabled={submitting}
-                >
-                  {submitting ? 'Submitting…' : 'Submit enquiry'}
-                </Button>
-              )}
+                <div className="flex flex-col-reverse gap-3 border-t border-black/[0.06] pt-6 sm:flex-row sm:items-center sm:justify-between">
+                  <button
+                    type="button"
+                    className={btnOutline}
+                    onClick={goBack}
+                    disabled={step === 0 || submitting}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    Back
+                  </button>
+                  {step < stepMeta.length - 1 ? (
+                    <button type="button" className={btnPrimary} onClick={() => void goNext()}>
+                      Continue
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                  ) : (
+                    <button type="submit" className={btnPrimary} disabled={submitting}>
+                      {submitting ? 'Submitting…' : 'Submit enquiry'}
+                    </button>
+                  )}
+                </div>
+              </form>
             </div>
-            </form>
-          </div>
 
-          <div className="min-w-0 md:sticky md:top-28 md:self-start">
-            <img
-              src={referenceAssets.enquire.sideImage}
-              alt="Elegant table styling at Shabnam Venue"
-              className="aspect-[4/5] w-full max-h-[28rem] rounded-xl object-cover shadow-sm sm:max-h-none sm:rounded-2xl md:aspect-[768/900] md:max-h-[44rem]"
-              loading="lazy"
-            />
+            <aside className="flex min-w-0 flex-col gap-5 sm:gap-6 lg:sticky lg:top-[calc(var(--public-header-h)+1rem)] lg:self-start lg:gap-7">
+              <img
+                src={referenceAssets.enquire.sideImage}
+                alt="Elegant table styling at Shabnam Venue"
+                className="aspect-[16/10] w-full shrink-0 rounded-2xl object-cover shadow-md lg:aspect-[4/5] lg:max-h-[min(36rem,52vh)]"
+                loading="lazy"
+              />
+              <div className="shrink-0 rounded-2xl border border-black/10 bg-neutral-50/90 p-5 shadow-sm sm:p-6">
+                <p className="text-xs font-semibold uppercase tracking-wide text-charcoal/70">
+                  Need help?
+                </p>
+                <p className="public-packages-body mt-2 text-sm">
+                  Call or WhatsApp if you prefer to speak to the team before completing the form.
+                </p>
+              </div>
+            </aside>
           </div>
         </div>
       </section>
 
-      <EnquireVenueSection />
-      <EnquireCtaBand />
+      <CompanyEnquiryJourneySection />
       <EnquireFaqSection />
     </div>
   )
