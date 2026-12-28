@@ -34,9 +34,9 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 |-------|--------|
 | **Date** | 2026-12-28 |
 | **Branch** | `main` |
-| **Commit** | `11e6445` |
-| **Message** | Redesign enquire/contact public pages; venue card UI |
-| **Summary** | Enquire/contact redesign, FAQ anim, contact hero wedding image, journey section on enquire only, venue View More removed, shared venue contact block. |
+| **Commit** | `fb8e589` |
+| **Message** | Contact page unique wedding hero image |
+| **Summary** | New `contact-hero-wedding.jpeg` (Unsplash); contact hero no longer shares About `about-hero-bg.jpeg`. |
 
 **Pehla full app commit:** `3b9d3d6` — Initial Shabnam Venue app
 
@@ -46,9 +46,9 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 
 | Field | Value |
 |-------|--------|
-| **Date** | 2026-12-24 |
-| **Commit on server** | `7be29ce` (matches `origin/main`) |
-| **Steps done** | `git pull origin main` → `npm --prefix client run build` (client-only UI update) |
+| **Date** | 2026-12-28 |
+| **Commit on server** | `db5b65f` (matches `origin/main`) |
+| **Steps done** | `git pull origin main` → `npm --prefix client run build` (enquire/contact/venue public UI) |
 | **Live** | https://softsmark.online |
 
 **Note:** `shabnam` MySQL user password manual login kabhi `.env` se mismatch ho sakta hai; root se `mysql shabnam_venue` se tables verify ho chuki hain. App `.env` ke `DATABASE_URL` se chal rahi hai.
@@ -68,7 +68,9 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 Jab bhi GitHub push ya VPS deploy ho, ek nayi line yahan add karo.
 
 ```
-2026-12-28 | GITHUB | Push — enquire/contact/venue public UI (see commit message)
+2026-12-28 | GITHUB | Push fb8e589 — contact page unique wedding hero image
+2026-12-28 | VPS    | Pull + client build @ db5b65f — enquire/contact/venue live
+2026-12-28 | GITHUB | Push db5b65f / 11e6445 — enquire/contact/venue public UI
 2026-12-24 | VPS    | Pull + client build @ 7be29ce — invoices + booking modal live
 2026-12-24 | GITHUB | Push 7be29ce / 85d8a15 — admin UI + changes.md log
 2026-12-22 | VPS    | Deploy live @ 2d0ab45 — PM2 + Nginx + SSL
