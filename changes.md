@@ -34,7 +34,7 @@ Push ya deploy ke baad is file ko **update karna zaroori** (neeche wale sections
 |-------|--------|
 | **Date** | 2026-12-28 |
 | **Branch** | `main` |
-| **Commit** | _(after push — see `git log -1`)_ |
+| **Commit** | `11e6445` |
 | **Message** | Redesign enquire/contact public pages; venue card UI |
 | **Summary** | Enquire/contact redesign, FAQ anim, contact hero wedding image, journey section on enquire only, venue View More removed, shared venue contact block. |
 
